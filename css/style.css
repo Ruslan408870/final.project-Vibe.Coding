@@ -14,6 +14,7 @@
 }
 
 * { box-sizing: border-box; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); border: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 body { margin: 0; color: var(--ink); background: var(--white); font: 16px/1.65 var(--body); -webkit-font-smoothing: antialiased; }
 body.menu-open { overflow: hidden; }
@@ -66,6 +67,8 @@ h2 { margin-bottom: 20px; font-size: clamp(2.2rem, 4vw, 3.45rem); line-height: 1
 .header-cta:hover { background: var(--green-dark); }
 .location-trigger { display: inline-flex; min-height: 42px; align-items: center; gap: 7px; padding: 0 12px; color: var(--green-dark); background: var(--mint); border: 1px solid #d5e9e1; border-radius: 9px; cursor: pointer; font-size: .79rem; font-weight: 700; white-space: nowrap; transition: background .2s, border-color .2s; }
 .location-trigger:hover { background: #d8eee5; border-color: #b7dacb; }
+.language-control { display: inline-flex; align-items: center; }
+.language-control select { max-width: 118px; min-height: 40px; padding: 0 25px 0 9px; color: var(--green-dark); background: white; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: .76rem; font-weight: 600; }
 .menu-toggle { display: none; }
 
 /* Первый экран */
@@ -328,6 +331,8 @@ h2 { margin-bottom: 20px; font-size: clamp(2.2rem, 4vw, 3.45rem); line-height: 1
   .primary-nav.is-open { opacity: 1; pointer-events: auto; transform: none; }
   .primary-nav > a:not(.button) { padding: 13px 0; border-bottom: 1px solid var(--line); font: 700 1.2rem var(--heading); }
   .primary-nav > a.active::after { display: none; }
+  .language-control { margin-top: 20px; }
+  .language-control select { width: 100%; max-width: none; min-height: 48px; font-size: 1rem; }
   .header-cta { margin: 22px 0 0; }
   .hero { min-height: 660px; min-height: min(710px, calc(100svh - 70px)); background-position: 59% center; }
   .hero-shade { background: linear-gradient(90deg, rgba(14,39,32,.86), rgba(19,49,41,.55) 78%, rgba(20,46,39,.27)); }
