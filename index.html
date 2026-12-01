@@ -14,6 +14,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/geo.js" defer></script>
   <script src="js/i18n.js" defer></script>
+  <script src="js/auth.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -37,6 +38,11 @@
         <a href="#membership" data-i18n="navPrices">Цены</a>
         <a href="#contacts" data-i18n="navContacts">Контакты</a>
         <a class="button button-small header-cta" href="#trial" data-i18n="navBook">Записаться</a>
+        <div class="auth-controls">
+          <button class="header-auth" id="auth-trigger" type="button" aria-haspopup="dialog" data-i18n="authCta">Регистрация / Войти</button>
+          <span class="auth-greeting" id="auth-greeting" aria-live="polite" hidden></span>
+          <button class="header-auth auth-logout" id="auth-logout" type="button" data-i18n="authLogout" hidden>Выйти</button>
+        </div>
         <label class="language-control">
           <span class="visually-hidden" data-i18n="langLabel">Язык</span>
           <select id="language-select" aria-label="Язык" data-i18n-aria="langLabel">
@@ -281,6 +287,45 @@
         <button class="button button-orange location-submit" id="location-submit" type="submit" disabled><span data-i18n="showBranch">Показать мой филиал</span> <span aria-hidden="true">↗</span></button>
       </form>
       <button class="location-geolocate" id="location-geolocate" type="button" data-i18n="locateDialog">◎ Определить моё местоположение</button>
+    </div>
+  </div>
+  <div class="auth-modal" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
+    <div class="auth-dialog">
+      <button class="auth-close" id="auth-close" type="button" aria-label="Закрыть окно регистрации" data-i18n-aria="authClose">×</button>
+      <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="authIntro">Подтвердите номер телефона одноразовым кодом из СМС.</span></p>
+      <h2 id="auth-title" data-i18n="authTitle">Создайте аккаунт VitaLife</h2>
+      <p class="auth-status" id="auth-status" role="status" aria-live="polite" hidden></p>
+      <p class="auth-demo-note" id="auth-demo-note" data-i18n="authDemoNote" hidden>Демо-режим: код 123456</p>
+      <form class="auth-form" id="auth-registration-form" novalidate>
+        <div class="form-row">
+          <label for="auth-name" data-i18n="authName">Имя и фамилия</label>
+          <input id="auth-name" name="name" type="text" autocomplete="name" minlength="2" required>
+          <span class="field-error" aria-live="polite"></span>
+        </div>
+        <div class="form-row">
+          <label for="auth-phone" data-i18n="authPhone">Номер телефона</label>
+          <input id="auth-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7" data-i18n-placeholder="phonePlaceholder" maxlength="20" required>
+          <span class="field-error" aria-live="polite"></span>
+        </div>
+        <div class="auth-consent-row">
+          <input id="auth-consent" name="consent" type="checkbox" required>
+          <label for="auth-consent" data-i18n="authConsent">Я согласен(на) на обработку персональных данных.</label>
+        </div>
+        <p class="field-error auth-consent-error" id="auth-consent-error" aria-live="polite"></p>
+        <button class="button button-orange auth-submit" id="auth-send" type="submit" data-i18n="authGetCode">Получить код</button>
+      </form>
+      <form class="auth-form" id="auth-code-form" novalidate hidden>
+        <h3 data-i18n="authCodeTitle">Подтвердите телефон</h3>
+        <p data-i18n="authCodePrompt">Введите 6-значный код из СМС.</p>
+        <div class="form-row">
+          <label for="auth-code" data-i18n="authCodeLabel">Код из СМС</label>
+          <input id="auth-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+          <span class="field-error" aria-live="polite"></span>
+        </div>
+        <button class="button button-orange auth-submit" id="auth-verify" type="submit" data-i18n="authVerify">Подтвердить код</button>
+        <button class="auth-resend" id="auth-resend" type="button" disabled data-i18n="authResend">Отправить код повторно</button>
+        <button class="auth-resend auth-change-phone" id="auth-change-phone" type="button" data-i18n="authChangePhone">Изменить номер телефона</button>
+      </form>
     </div>
   </div>
 </body>

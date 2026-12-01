@@ -220,6 +220,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     form.reset();
     dateInput.min = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    if (window.VitaAuth) window.VitaAuth.fillTrialForm();
     if (currentLocation) {
       document.querySelector("#form-country-value").value = currentLocation.country.name;
       document.querySelector("#form-city-value").value = currentLocation.city;
