@@ -263,6 +263,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let countryActiveIndex = -1;
   let cityActiveIndex = -1;
   let citySearchTimer;
+  let cityLoadRequestId = 0;
+  const pendingCityLoads = new Map();
   let geocodeRequestId = 0;
   let mapTileLoaded = false;
   let mapTileErrors = 0;
@@ -309,12 +311,14 @@ document.addEventListener("DOMContentLoaded", () => {
         cityInput.disabled = true;
         cityInput.placeholder = t("loadingCitiesPlaceholder");
         setLocationMessage(t("loadingCityList", { country: countryLabel(country) }), false, true);
-        window.VitaGeo.loadCities(country).then((result) => {
+        loadCountryCities(country).then((result) => {
           if (selectedCountry !== country) return;
-          country.cities = result.cities;
           cityInput.disabled = false;
           cityInput.placeholder = t("cityPlaceholder");
-          setLocationMessage(t("locationChosen", { city: selectedCity, country: countryLabel(country) }));
+          const total = showCityOptions("");
+          const limitHint = cityLimitHint(total);
+          const message = t("locationChosen", { city: selectedCity, country: countryLabel(country) });
+          setLocationMessage(limitHint ? `${message} ${limitHint}` : message);
         }).catch((error) => {
           console.error("Не удалось загрузить список городов.", error);
           cityInput.disabled = false;
@@ -322,10 +326,13 @@ document.addEventListener("DOMContentLoaded", () => {
           setLocationMessage(t("citiesUnavailable"), true);
         });
       } else {
-        setLocationMessage(t("locationChosen", { city: selectedCity, country: countryLabel(selectedCountry) }));
+        const total = showCityOptions("");
+        const limitHint = cityLimitHint(total);
+        const message = t("locationChosen", { city: selectedCity, country: countryLabel(selectedCountry) });
+        setLocationMessage(limitHint ? `${message} ${limitHint}` : message);
       }
     }
-    window.setTimeout(() => countryInput.focus(), 50);
+    window.setTimeout(() => (selectedCountry ? cityInput : countryInput).focus(), 50);
   };
   const closeLocationModal = () => {
     if (locationModal.hidden) return;
@@ -407,11 +414,50 @@ document.addEventListener("DOMContentLoaded", () => {
   const findCities = (query) => {
     if (!selectedCountry?.cities) return [];
     const normalized = query.trim().toLocaleLowerCase();
-    const matching = normalized
+    return (normalized
       ? selectedCountry.cities.filter((city) => city.toLocaleLowerCase().includes(normalized))
-      : selectedCountry.cities;
-    return matching.slice(0, 50);
+      : selectedCountry.cities);
   };
+
+  const loadCountryCities = async (country) => {
+    if (Array.isArray(country.cities)) {
+      country.cities = [...new Set(country.cities)]
+        .sort((left, right) => left.localeCompare(right, window.VitaI18n.getLanguage(), { sensitivity: "base" }));
+      return { cities: country.cities, offline: false };
+    }
+    const requestKey = country.code || country.englishName.toLocaleLowerCase();
+    let pending = pendingCityLoads.get(requestKey);
+    if (!pending) {
+      pending = window.VitaGeo.loadCities(country).then((result) => ({
+        ...result,
+        cities: [...new Set(result.cities)]
+          .sort((left, right) => left.localeCompare(right, window.VitaI18n.getLanguage(), { sensitivity: "base" })),
+      }));
+      pendingCityLoads.set(requestKey, pending);
+    }
+    try {
+      const result = await pending;
+      country.cities = result.cities;
+      return result;
+    } finally {
+      if (pendingCityLoads.get(requestKey) === pending) pendingCityLoads.delete(requestKey);
+    }
+  };
+
+  const cityOptionsForQuery = (query) => {
+    const matching = findCities(query);
+    const options = matching.slice(0, 50);
+    const trimmedQuery = query.trim();
+    if (trimmedQuery && !matching.length) {
+      if (options.length >= 50) options.length = 49;
+      options.push({ manual: true, name: trimmedQuery });
+    }
+    return { options, total: matching.length };
+  };
+
+  const cityLimitHint = (total) => total > 50
+    ? t("citiesShownLimit", { shown: 50, total })
+    : "";
 
   const selectCity = (city) => {
     window.clearTimeout(citySearchTimer);
@@ -425,7 +471,23 @@ document.addEventListener("DOMContentLoaded", () => {
     setLocationMessage(t("cityChosen"));
   };
 
+  const selectCityOption = (city) => {
+    if (typeof city === "string") selectCity(city);
+    else {
+      selectCity(city.name);
+      locateTypedCity(city.name);
+    }
+  };
+
+  const showCityOptions = (query) => {
+    const { options, total } = cityOptionsForQuery(query);
+    cityActiveIndex = -1;
+    renderOptions(cityOptions, options, (city) => typeof city === "string" ? city : t("findOnMap", { city: city.name }), selectCityOption, "city");
+    return total;
+  };
+
   const selectCountry = async (country) => {
+    const requestId = ++cityLoadRequestId;
     selectedCountry = country;
     window.VitaI18n.setCountry(country);
     selectedCity = "";
@@ -433,6 +495,7 @@ document.addEventListener("DOMContentLoaded", () => {
     countryInput.value = `${country.flag} ${countryLabel(country)}`;
     countryActiveIndex = -1;
     closeOptions(countryInput, countryOptions, "country");
+    closeOptions(cityInput, cityOptions, "city");
     cityInput.value = "";
     cityInput.disabled = true;
     cityInput.placeholder = t("loadingCitiesPlaceholder");
@@ -440,25 +503,27 @@ document.addEventListener("DOMContentLoaded", () => {
     setLocationMessage(t("loadingCityList", { country: countryLabel(country) }), false, true);
     let result;
     try {
-      result = await window.VitaGeo.loadCities(country);
+      result = await loadCountryCities(country);
     } catch (error) {
       console.error("Не удалось загрузить города выбранной страны.", error);
+      if (selectedCountry !== country || requestId !== cityLoadRequestId) return;
       cityInput.disabled = false;
       cityInput.placeholder = t("cityPlaceholder");
       setLocationMessage(t("citiesUnavailable"), true);
       return;
     }
-    if (selectedCountry !== country) return;
-    country.cities = result.cities;
+    if (selectedCountry !== country || requestId !== cityLoadRequestId) return;
     cityInput.disabled = false;
     cityInput.placeholder = t("cityPlaceholder");
     cityInput.focus();
     if (result.cities.length === 1) selectCity(result.cities[0]);
     else {
-      setLocationMessage(result.offline
+      const total = showCityOptions("");
+      const message = result.offline
         ? t("citiesUnavailable")
-        : t("chooseCityFromList", { country: countryLabel(country) }));
-      showCityOptions("");
+        : t("chooseCityFromList", { country: countryLabel(country) });
+      const limitHint = cityLimitHint(total);
+      setLocationMessage([message, limitHint].filter(Boolean).join(" "), result.offline && !result.cities.length);
     }
   };
 
@@ -467,23 +532,6 @@ document.addEventListener("DOMContentLoaded", () => {
     countryActiveIndex = -1;
     renderOptions(countryOptions, matches, countryLabel, selectCountry, "country");
   };
-  const showCityOptions = (query) => {
-    const matches = findCities(query);
-    const options = [...matches];
-    if (query.trim() && !matches.some((city) => city.toLocaleLowerCase() === query.trim().toLocaleLowerCase())) {
-      if (options.length >= 50) options.length = 49;
-      options.push({ manual: true, name: query.trim() });
-    }
-    cityActiveIndex = -1;
-    renderOptions(cityOptions, options, (city) => typeof city === "string" ? city : t("findOnMap", { city: city.name }), (city) => {
-      if (typeof city === "string") selectCity(city);
-      else {
-        selectCity(city.name);
-        locateTypedCity(city.name);
-      }
-    }, "city");
-  };
-
   const locateTypedCity = (city) => {
     const requestId = ++geocodeRequestId;
     window.clearTimeout(citySearchTimer);
@@ -531,6 +579,8 @@ document.addEventListener("DOMContentLoaded", () => {
       cityInput.disabled = true;
       cityInput.placeholder = t("chooseCountryFirst");
       locationSubmit.disabled = true;
+      cityLoadRequestId += 1;
+      closeOptions(cityInput, cityOptions, "city");
     }
     showCountryOptions();
   });
@@ -553,49 +603,41 @@ document.addEventListener("DOMContentLoaded", () => {
     cityCoordinates = null;
     locationSubmit.disabled = true;
     const query = cityInput.value.trim();
-    showCityOptions(query);
+    const total = showCityOptions(query);
     if (!query) {
-      setLocationMessage(selectedCountry
+      const message = selectedCountry
         ? t("chooseCityInList", { country: countryLabel(selectedCountry) })
-        : t("chooseCountryFirstMessage"));
+        : t("chooseCountryFirstMessage");
+      const limitHint = cityLimitHint(total);
+      setLocationMessage(limitHint ? `${message} ${limitHint}` : message);
       return;
     }
     const exactCity = selectedCountry?.cities?.some((city) => city.toLocaleLowerCase() === query.toLocaleLowerCase());
-    if (!exactCity) locateTypedCity(query);
-    else setLocationMessage(t("confirmCity", { city: query }));
+    if (total > 50) setLocationMessage(cityLimitHint(total));
+    else if (exactCity) setLocationMessage(t("confirmCity", { city: query }));
+    else if (total) setLocationMessage(t("chooseCityInList", { country: countryLabel(selectedCountry) }));
+    else locateTypedCity(query);
   });
   cityInput.addEventListener("focus", () => showCityOptions(cityInput.value.trim()));
   cityInput.addEventListener("keydown", (event) => {
-    const matches = findCities(cityInput.value);
-    const options = [...matches];
     const query = cityInput.value.trim();
-    if (query && !matches.some((city) => city.toLocaleLowerCase() === query.toLocaleLowerCase())) {
-      if (options.length >= 50) options.length = 49;
-      options.push({ manual: true, name: query });
-    }
+    const { options } = cityOptionsForQuery(query);
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       if (!options.length) return;
       cityActiveIndex = Math.max(0, Math.min(options.length - 1, cityActiveIndex + (event.key === "ArrowDown" ? 1 : -1)));
-      renderOptions(cityOptions, options, (city) => typeof city === "string" ? city : t("findOnMap", { city: city.name }), (city) => {
-        if (typeof city === "string") selectCity(city);
-        else {
-          selectCity(city.name);
-          locateTypedCity(city.name);
-        }
-      }, "city");
+      renderOptions(cityOptions, options, (city) => typeof city === "string" ? city : t("findOnMap", { city: city.name }), selectCityOption, "city");
     } else if (event.key === "Enter" && cityActiveIndex >= 0) {
       event.preventDefault();
-      const city = options[cityActiveIndex];
-      if (typeof city === "string") selectCity(city);
-      else {
-        selectCity(city.name);
-        locateTypedCity(city.name);
-      }
+      selectCityOption(options[cityActiveIndex]);
     } else if (event.key === "Enter" && query && selectedCountry) {
       event.preventDefault();
-      selectCity(query);
-      locateTypedCity(query);
+      const exactCity = selectedCountry.cities?.find((city) => city.toLocaleLowerCase() === query.toLocaleLowerCase());
+      if (exactCity) selectCity(exactCity);
+      else {
+        selectCity(query);
+        locateTypedCity(query);
+      }
     } else if (event.key === "Escape") closeOptions(cityInput, cityOptions, "city");
   });
 
@@ -922,6 +964,11 @@ document.addEventListener("DOMContentLoaded", () => {
           countryMatchesLocation(item, cachedLocation.country.englishName || cachedLocation.country.name)
         ) || cachedLocation.country;
         window.VitaI18n.setCountry(selectedCountry);
+        try {
+          await loadCountryCities(selectedCountry);
+        } catch (error) {
+          console.warn("Не удалось восстановить список городов.", error);
+        }
         currentLocation = { country: selectedCountry, city: cachedLocation.city };
         updateContacts(currentLocation);
         updatePrices(selectedCountry.currency || "USD");

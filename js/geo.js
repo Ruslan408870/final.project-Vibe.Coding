@@ -126,8 +126,11 @@
     } catch (error) {
       console.warn(`Не удалось загрузить города страны «${country.name}».`, error);
       const fallbackCountry = FALLBACK_COUNTRIES.find((item) => item.code === country.code || namesMatch(item.englishName, country.englishName));
-      if (fallbackCountry) return { cities: fallbackCountry.cities, offline: true };
-      return { cities: country.capital ? [country.capital] : [], offline: true };
+      if (fallbackCountry) {
+        const cities = [...fallbackCountry.cities].sort((left, right) => left.localeCompare(right, "ru"));
+        return { cities, offline: true };
+      }
+      return { cities: [], offline: true };
     }
   }
 
