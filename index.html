@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1f6f5b">
-  <meta name="description" content="VitaLife — оздоровительный комплекс для тренировок, отдыха и заботы о себе.">
-  <title>VitaLife — территория здоровья</title>
+  <meta name="description" content="VitaLife — оздоровительный комплекс для тренировок, отдыха и заботы о себе." data-i18n-content="metaDescription">
+  <title data-i18n="pageTitle">VitaLife — территория здоровья</title>
+  <script src="js/i18n.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -13,7 +14,6 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/geo.js" defer></script>
-  <script src="js/i18n.js" defer></script>
   <script src="js/auth.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
@@ -76,7 +76,7 @@
     <section class="section about-section" id="about">
       <div class="container about-grid">
         <div class="about-photo reveal">
-          <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Светлый современный тренажёрный зал VitaLife">
+          <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Светлый современный тренажёрный зал VitaLife" data-i18n-alt="aboutImageAlt">
           <div class="photo-badge"><strong data-i18n="your">Ваше</strong><span data-i18n="timeForYou">время для себя</span><span class="badge-sparkle" aria-hidden="true">✳</span></div>
         </div>
         <div class="about-content reveal">
@@ -122,10 +122,10 @@
           <a class="text-link desktop-link" href="#trial"><span data-i18n="meetTrainer">Познакомиться лично</span> <span aria-hidden="true">→</span></a>
         </div>
         <div class="trainers-grid">
-          <article class="trainer-card reveal"><div class="trainer-photo"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Тренер Анна Морозова" data-i18n-alt="trainerAnnaAlt"><span class="trainer-social">↗</span></div><div class="trainer-info"><h3>Анна Морозова</h3><p data-i18n="roleYoga">Йога и пилатес</p><span data-i18n="experience" data-i18n-values='{"years":9}'>Опыт 9 лет</span></div></article>
-          <article class="trainer-card reveal"><div class="trainer-photo"><img src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Тренер Максим Орлов" data-i18n-alt="trainerMaximAlt"><span class="trainer-social">↗</span></div><div class="trainer-info"><h3>Максим Орлов</h3><p data-i18n="roleStrength">Силовые тренировки</p><span data-i18n="experience" data-i18n-values='{"years":11}'>Опыт 11 лет</span></div></article>
-          <article class="trainer-card reveal"><div class="trainer-photo"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Тренер Елена Савина" data-i18n-alt="trainerElenaAlt"><span class="trainer-social">↗</span></div><div class="trainer-info"><h3>Елена Савина</h3><p data-i18n="roleFunctional">Функциональный тренинг</p><span data-i18n="experience" data-i18n-values='{"years":7}'>Опыт 7 лет</span></div></article>
-          <article class="trainer-card reveal"><div class="trainer-photo"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Тренер Илья Ковалёв" data-i18n-alt="trainerIlyaAlt"><span class="trainer-social">↗</span></div><div class="trainer-info"><h3>Илья Ковалёв</h3><p data-i18n="roleSwim">Плавание и аквафитнес</p><span data-i18n="experience" data-i18n-values='{"years":8}'>Опыт 8 лет</span></div></article>
+          <article class="trainer-card reveal"><div class="trainer-photo"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Тренер Анна Морозова" data-i18n-alt="trainerAnnaAlt"><span class="trainer-social" aria-hidden="true">↗</span></div><div class="trainer-info"><h3 data-i18n="trainerAnnaName">Анна Морозова</h3><p data-i18n="roleYoga">Йога и пилатес</p><span data-i18n="experience" data-i18n-values='{"years":9}'>Опыт 9 лет</span></div></article>
+          <article class="trainer-card reveal"><div class="trainer-photo"><img src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Тренер Максим Орлов" data-i18n-alt="trainerMaximAlt"><span class="trainer-social" aria-hidden="true">↗</span></div><div class="trainer-info"><h3 data-i18n="trainerMaximName">Максим Орлов</h3><p data-i18n="roleStrength">Силовые тренировки</p><span data-i18n="experience" data-i18n-values='{"years":11}'>Опыт 11 лет</span></div></article>
+          <article class="trainer-card reveal"><div class="trainer-photo"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Тренер Елена Савина" data-i18n-alt="trainerElenaAlt"><span class="trainer-social" aria-hidden="true">↗</span></div><div class="trainer-info"><h3 data-i18n="trainerElenaName">Елена Савина</h3><p data-i18n="roleFunctional">Функциональный тренинг</p><span data-i18n="experience" data-i18n-values='{"years":7}'>Опыт 7 лет</span></div></article>
+          <article class="trainer-card reveal"><div class="trainer-photo"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Тренер Илья Ковалёв" data-i18n-alt="trainerIlyaAlt"><span class="trainer-social" aria-hidden="true">↗</span></div><div class="trainer-info"><h3 data-i18n="trainerIlyaName">Илья Ковалёв</h3><p data-i18n="roleSwim">Плавание и аквафитнес</p><span data-i18n="experience" data-i18n-values='{"years":8}'>Опыт 8 лет</span></div></article>
         </div>
       </div>
     </section>
@@ -184,9 +184,9 @@
       <div class="container testimonials-container">
         <div class="section-heading reveal"><div><p class="eyebrow"><span class="eyebrow-dot"></span> <span data-i18n="reviewsEyebrow">Истории наших гостей</span></p><h2 data-i18n="reviewsTitle">Хорошее самочувствие говорит само за себя</h2></div><div class="slider-controls"><button type="button" class="slider-button" id="review-prev" aria-label="Предыдущий отзыв" data-i18n-aria="previousReview">←</button><button type="button" class="slider-button" id="review-next" aria-label="Следующий отзыв" data-i18n-aria="nextReview">→</button></div></div>
         <div class="review-slider reveal" aria-live="polite">
-          <article class="review-slide is-active"><div class="review-stars" aria-label="5 из 5 звёзд" data-i18n-aria="stars">★★★★★</div><blockquote data-i18n="reviewOne">«В VitaLife я наконец нашла баланс: тренировки заряжают, а бассейн и сауна помогают восстановиться. Очень тёплая атмосфера и классные специалисты!»</blockquote><div class="review-author"><span class="review-avatar">М</span><span><strong>Мария Кузнецова</strong><small data-i18n="memberTwoYears">С нами 2 года</small></span></div></article>
-          <article class="review-slide"><div class="review-stars" aria-label="5 из 5 звёзд" data-i18n-aria="stars">★★★★★</div><blockquote data-i18n="reviewTwo">«Тренер помог составить программу, и я впервые занимаюсь регулярно без ощущения, что заставляю себя. Удобное расписание и отличный зал.»</blockquote><div class="review-author"><span class="review-avatar avatar-orange">А</span><span><strong>Алексей Смирнов</strong><small data-i18n="memberOneYear">С нами 1 год</small></span></div></article>
-          <article class="review-slide"><div class="review-stars" aria-label="5 из 5 звёзд" data-i18n-aria="stars">★★★★★</div><blockquote data-i18n="reviewThree">«Хожу на йогу и пилатес, а дочка — на детский фитнес. Здесь действительно думают о людях, и каждый визит становится маленьким праздником.»</blockquote><div class="review-author"><span class="review-avatar avatar-violet">О</span><span><strong>Ольга Белова</strong><small data-i18n="memberEightMonths">С нами 8 месяцев</small></span></div></article>
+          <article class="review-slide is-active"><div class="review-stars" aria-label="5 из 5 звёзд" data-i18n-aria="stars">★★★★★</div><blockquote data-i18n="reviewOne">«В VitaLife я наконец нашла баланс: тренировки заряжают, а бассейн и сауна помогают восстановиться. Очень тёплая атмосфера и классные специалисты!»</blockquote><div class="review-author"><span class="review-avatar" data-i18n="reviewInitialOne">М</span><span><strong data-i18n="reviewAuthorOne">Мария Кузнецова</strong><small data-i18n="memberTwoYears">С нами 2 года</small></span></div></article>
+          <article class="review-slide"><div class="review-stars" aria-label="5 из 5 звёзд" data-i18n-aria="stars">★★★★★</div><blockquote data-i18n="reviewTwo">«Тренер помог составить программу, и я впервые занимаюсь регулярно без ощущения, что заставляю себя. Удобное расписание и отличный зал.»</blockquote><div class="review-author"><span class="review-avatar avatar-orange" data-i18n="reviewInitialTwo">А</span><span><strong data-i18n="reviewAuthorTwo">Алексей Смирнов</strong><small data-i18n="memberOneYear">С нами 1 год</small></span></div></article>
+          <article class="review-slide"><div class="review-stars" aria-label="5 из 5 звёзд" data-i18n-aria="stars">★★★★★</div><blockquote data-i18n="reviewThree">«Хожу на йогу и пилатес, а дочка — на детский фитнес. Здесь действительно думают о людях, и каждый визит становится маленьким праздником.»</blockquote><div class="review-author"><span class="review-avatar avatar-violet" data-i18n="reviewInitialThree">О</span><span><strong data-i18n="reviewAuthorThree">Ольга Белова</strong><small data-i18n="memberEightMonths">С нами 8 месяцев</small></span></div></article>
         </div>
         <div class="slider-dots" id="review-dots" aria-label="Выбрать отзыв" data-i18n-aria="selectReview"></div>
       </div>
@@ -283,7 +283,7 @@
           <input id="city-search" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-options" placeholder="Сначала выберите страну" data-i18n-placeholder="chooseCountryFirst" autocomplete="off" disabled>
           <div class="location-options" id="city-options" role="listbox" hidden></div>
         </div>
-        <p class="location-message" id="location-message" role="status" aria-live="polite" data-i18n="locationLoading">Загружаем список стран…</p>
+        <p class="location-message" id="location-message" role="status" aria-live="polite">Загружаем список стран…</p>
         <button class="button button-orange location-submit" id="location-submit" type="submit" disabled><span data-i18n="showBranch">Показать мой филиал</span> <span aria-hidden="true">↗</span></button>
       </form>
       <button class="location-geolocate" id="location-geolocate" type="button" data-i18n="locateDialog">◎ Определить моё местоположение</button>

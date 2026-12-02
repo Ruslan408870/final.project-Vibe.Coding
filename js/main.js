@@ -270,8 +270,15 @@ document.addEventListener("DOMContentLoaded", () => {
   let mapTileErrors = 0;
   let mapTilesSucceeded = 0;
   let mapFallbackTimer;
+  let locationMessageRenderer = () => t("locationLoading");
+  let locationMessageIsError = false;
+  let locationMessageIsLoading = false;
+  let mapLocationStatusRenderer = null;
 
-  const setLocationMessage = (message, isError = false, isLoading = false) => {
+  const setLocationMessage = (renderMessage, isError = false, isLoading = false) => {
+    locationMessageRenderer = typeof renderMessage === "function" ? renderMessage : () => renderMessage;
+    locationMessageIsError = isError;
+    locationMessageIsLoading = isLoading;
     locationMessage.replaceChildren();
     if (isLoading) {
       const spinner = document.createElement("span");
@@ -279,9 +286,20 @@ document.addEventListener("DOMContentLoaded", () => {
       spinner.setAttribute("aria-hidden", "true");
       locationMessage.append(spinner);
     }
-    locationMessage.append(document.createTextNode(message));
+    locationMessage.append(document.createTextNode(locationMessageRenderer()));
     locationMessage.classList.toggle("is-error", isError);
     locationMessage.classList.toggle("is-loading", isLoading);
+  };
+  const refreshLocationMessage = () => setLocationMessage(
+    locationMessageRenderer,
+    locationMessageIsError,
+    locationMessageIsLoading,
+  );
+  const setMapLocationStatus = (renderMessage, isError = false) => {
+    mapLocationStatusRenderer = typeof renderMessage === "function" ? renderMessage : () => renderMessage;
+    mapLocationStatus.hidden = false;
+    mapLocationStatus.textContent = mapLocationStatusRenderer();
+    mapLocationStatus.classList.toggle("is-error", isError);
   };
   const countryLabel = (country) => {
     try {
@@ -290,7 +308,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return localized && localized !== country.code ? localized : country.name;
     } catch (error) {
       console.warn("Не удалось локализовать название страны.", error);
-      return country.name;
+      return country.englishName || country.name;
     }
   };
   const syncLocationFields = (country, city) => {
@@ -310,27 +328,51 @@ document.addEventListener("DOMContentLoaded", () => {
         const country = selectedCountry;
         cityInput.disabled = true;
         cityInput.placeholder = t("loadingCitiesPlaceholder");
-        setLocationMessage(t("loadingCityList", { country: countryLabel(country) }), false, true);
+        setLocationMessage(() => t("loadingCityList", { country: countryLabel(country) }), false, true);
         loadCountryCities(country).then((result) => {
           if (selectedCountry !== country) return;
           cityInput.disabled = false;
           cityInput.placeholder = t("cityPlaceholder");
           const total = showCityOptions("");
-          const limitHint = cityLimitHint(total);
-          const message = t("locationChosen", { city: selectedCity, country: countryLabel(country) });
-          setLocationMessage(limitHint ? `${message} ${limitHint}` : message);
+          setLocationMessage(() => {
+            const message = t("locationChosen", { city: selectedCity, country: countryLabel(country) });
+            const limitHint = cityLimitHint(total);
+            return limitHint ? `${message} ${limitHint}` : message;
+          });
         }).catch((error) => {
           console.error("Не удалось загрузить список городов.", error);
           cityInput.disabled = false;
           cityInput.placeholder = t("cityPlaceholder");
-          setLocationMessage(t("citiesUnavailable"), true);
+          setLocationMessage(() => t("citiesUnavailable"), true);
         });
       } else {
         const total = showCityOptions("");
-        const limitHint = cityLimitHint(total);
-        const message = t("locationChosen", { city: selectedCity, country: countryLabel(selectedCountry) });
-        setLocationMessage(limitHint ? `${message} ${limitHint}` : message);
+        setLocationMessage(() => {
+          const message = t("locationChosen", { city: selectedCity, country: countryLabel(selectedCountry) });
+          const limitHint = cityLimitHint(total);
+          return limitHint ? `${message} ${limitHint}` : message;
+        });
       }
+    } else if (selectedCountry) {
+      countryInput.value = `${selectedCountry.flag || "🌍"} ${countryLabel(selectedCountry)}`;
+      cityInput.value = selectedCity;
+      if (selectedCountry.cities) {
+        cityInput.disabled = false;
+        const total = showCityOptions("");
+        setLocationMessage(() => {
+          const message = t("chooseCityInList", { country: countryLabel(selectedCountry) });
+          const limitHint = cityLimitHint(total);
+          return limitHint ? `${message} ${limitHint}` : message;
+        });
+      } else {
+        setLocationMessage(() => t("loadingCityList", { country: countryLabel(selectedCountry) }), false, true);
+      }
+    } else {
+      setLocationMessage(
+        () => countries.length ? t("chooseCountryMessage") : t("locationLoading"),
+        false,
+        !countries.length,
+      );
     }
     window.setTimeout(() => (selectedCountry ? cityInput : countryInput).focus(), 50);
   };
@@ -421,7 +463,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const loadCountryCities = async (country) => {
     if (Array.isArray(country.cities)) {
-      country.cities = [...new Set(country.cities)]
+      country.cities = [...new Set(country.cities.map(window.VitaGeo.normalizeCity))]
         .sort((left, right) => left.localeCompare(right, window.VitaI18n.getLanguage(), { sensitivity: "base" }));
       return { cities: country.cities, offline: false };
     }
@@ -430,7 +472,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!pending) {
       pending = window.VitaGeo.loadCities(country).then((result) => ({
         ...result,
-        cities: [...new Set(result.cities)]
+        cities: [...new Set(result.cities.map(window.VitaGeo.normalizeCity))]
           .sort((left, right) => left.localeCompare(right, window.VitaI18n.getLanguage(), { sensitivity: "base" })),
       }));
       pendingCityLoads.set(requestKey, pending);
@@ -468,7 +510,7 @@ document.addEventListener("DOMContentLoaded", () => {
     cityActiveIndex = -1;
     closeOptions(cityInput, cityOptions, "city");
     locationSubmit.disabled = !selectedCountry || !selectedCity;
-    setLocationMessage(t("cityChosen"));
+    setLocationMessage(() => t("cityChosen"));
   };
 
   const selectCityOption = (city) => {
@@ -500,7 +542,7 @@ document.addEventListener("DOMContentLoaded", () => {
     cityInput.disabled = true;
     cityInput.placeholder = t("loadingCitiesPlaceholder");
     locationSubmit.disabled = true;
-    setLocationMessage(t("loadingCityList", { country: countryLabel(country) }), false, true);
+    setLocationMessage(() => t("loadingCityList", { country: countryLabel(country) }), false, true);
     let result;
     try {
       result = await loadCountryCities(country);
@@ -509,7 +551,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (selectedCountry !== country || requestId !== cityLoadRequestId) return;
       cityInput.disabled = false;
       cityInput.placeholder = t("cityPlaceholder");
-      setLocationMessage(t("citiesUnavailable"), true);
+      setLocationMessage(() => t("citiesUnavailable"), true);
       return;
     }
     if (selectedCountry !== country || requestId !== cityLoadRequestId) return;
@@ -519,11 +561,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (result.cities.length === 1) selectCity(result.cities[0]);
     else {
       const total = showCityOptions("");
-      const message = result.offline
-        ? t("citiesUnavailable")
-        : t("chooseCityFromList", { country: countryLabel(country) });
-      const limitHint = cityLimitHint(total);
-      setLocationMessage([message, limitHint].filter(Boolean).join(" "), result.offline && !result.cities.length);
+      setLocationMessage(() => {
+        const message = result.offline
+          ? t("citiesUnavailable")
+          : t("chooseCityFromList", { country: countryLabel(country) });
+        const limitHint = cityLimitHint(total);
+        return [message, limitHint].filter(Boolean).join(" ");
+      }, result.offline && !result.cities.length);
     }
   };
 
@@ -536,7 +580,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const requestId = ++geocodeRequestId;
     window.clearTimeout(citySearchTimer);
     if (!selectedCountry || city.trim().length < 2) return;
-    setLocationMessage(t("findCity", { city }), false, true);
+    setLocationMessage(() => t("findCity", { city }), false, true);
     citySearchTimer = window.setTimeout(async () => {
       try {
         const result = await window.VitaGeo.geocodeCity(city, selectedCountry);
@@ -547,7 +591,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ? { lat: selectedCountry.lat, lon: selectedCountry.lon, approximate: true }
             : null;
           locationSubmit.disabled = !cityCoordinates;
-          setLocationMessage(cityCoordinates
+          setLocationMessage(() => cityCoordinates
             ? t("cityNotFoundApprox", { city })
             : t("cityNotFound", { city }), true);
           return;
@@ -555,7 +599,7 @@ document.addEventListener("DOMContentLoaded", () => {
         cityCoordinates = result;
         selectedCity = city;
         locationSubmit.disabled = false;
-        setLocationMessage(t("cityFound", { city }));
+        setLocationMessage(() => t("cityFound", { city }));
       } catch {
         if (requestId !== geocodeRequestId) return;
         selectedCity = city;
@@ -563,7 +607,7 @@ document.addEventListener("DOMContentLoaded", () => {
           ? { lat: selectedCountry.lat, lon: selectedCountry.lon, approximate: true }
           : null;
         locationSubmit.disabled = !cityCoordinates;
-        setLocationMessage(cityCoordinates
+        setLocationMessage(() => cityCoordinates
           ? t("geocoderUnavailableApprox")
           : t("geocoderUnavailable"), true);
       }
@@ -608,14 +652,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const message = selectedCountry
         ? t("chooseCityInList", { country: countryLabel(selectedCountry) })
         : t("chooseCountryFirstMessage");
-      const limitHint = cityLimitHint(total);
-      setLocationMessage(limitHint ? `${message} ${limitHint}` : message);
+      setLocationMessage(() => {
+        const limitHint = cityLimitHint(total);
+        return limitHint ? `${message} ${limitHint}` : message;
+      });
       return;
     }
     const exactCity = selectedCountry?.cities?.some((city) => city.toLocaleLowerCase() === query.toLocaleLowerCase());
-    if (total > 50) setLocationMessage(cityLimitHint(total));
-    else if (exactCity) setLocationMessage(t("confirmCity", { city: query }));
-    else if (total) setLocationMessage(t("chooseCityInList", { country: countryLabel(selectedCountry) }));
+    if (total > 50) setLocationMessage(() => cityLimitHint(total));
+    else if (exactCity) setLocationMessage(() => t("confirmCity", { city: query }));
+    else if (total) setLocationMessage(() => t("chooseCityInList", { country: countryLabel(selectedCountry) }));
     else locateTypedCity(query);
   });
   cityInput.addEventListener("focus", () => showCityOptions(cityInput.value.trim()));
@@ -721,6 +767,11 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   document.addEventListener("vitalife:languagechange", () => {
+    countries.sort((left, right) => countryLabel(left).localeCompare(
+      countryLabel(right),
+      window.VitaI18n.getLanguage(),
+      { sensitivity: "base" },
+    ));
     if (currentLocation) {
       updateContacts(currentLocation);
       updatePrices(currentLocation.country.currency || "USD");
@@ -730,8 +781,11 @@ document.addEventListener("DOMContentLoaded", () => {
       cityInput.placeholder = cityInput.disabled ? t("loadingCitiesPlaceholder") : t("cityPlaceholder");
       if (!countryOptions.hidden && countryInput.value.trim()) showCountryOptions();
       else if (countryInput.value) countryInput.value = `${selectedCountry.flag || "🌍"} ${countryLabel(selectedCountry)}`;
-      if (selectedCity) setLocationMessage(t("locationChosen", { city: selectedCity, country: countryLabel(selectedCountry) }));
-      else if (!cityInput.disabled) setLocationMessage(t("chooseCityInList", { country: countryLabel(selectedCountry) }));
+      if (!cityOptions.hidden) showCityOptions(cityInput.value.trim());
+    }
+    if (!locationModal.hidden) refreshLocationMessage();
+    if (mapLocationStatusRenderer && !mapLocationStatus.hidden) {
+      mapLocationStatus.textContent = mapLocationStatusRenderer();
     }
   });
 
@@ -801,12 +855,11 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelector("#map-caption").href = routeUrl;
     document.querySelector("#map-fallback-link").href = routeUrl;
     if (point.approximate) {
-      mapLocationStatus.hidden = false;
-      mapLocationStatus.classList.add("is-error");
-      mapLocationStatus.textContent = t("mapApprox");
+      setMapLocationStatus(() => t("mapApprox"), true);
     } else {
       mapLocationStatus.hidden = true;
       mapLocationStatus.classList.remove("is-error");
+      mapLocationStatusRenderer = null;
     }
     const mapAlreadyInitialized = Boolean(leafletMap);
     mapTileLoaded = false;
@@ -851,11 +904,11 @@ document.addEventListener("DOMContentLoaded", () => {
   locationForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!selectedCountry || !selectedCity) {
-      setLocationMessage(t("chooseBranch"), true);
+      setLocationMessage(() => t("chooseBranch"), true);
       return;
     }
     locationSubmit.disabled = true;
-    setLocationMessage(t("openingBranch", { city: selectedCity }), false, true);
+    setLocationMessage(() => t("openingBranch", { city: selectedCity }), false, true);
     window.clearTimeout(citySearchTimer);
     geocodeRequestId += 1;
     let coordinates = cityCoordinates;
@@ -871,7 +924,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (!coordinates && !Number.isFinite(selectedCountry.lat)) {
       locationSubmit.disabled = false;
-      setLocationMessage(t("coordinatesUnavailable"), true);
+      setLocationMessage(() => t("coordinatesUnavailable"), true);
       return;
     }
     await saveAndApplyLocation(selectedCountry, selectedCity, coordinates);
@@ -883,21 +936,19 @@ document.addEventListener("DOMContentLoaded", () => {
     country.code.toLocaleLowerCase() === name.toLocaleLowerCase();
 
   const handleGeolocation = () => {
-    const reportLocation = (message, isError = false, isLoading = false) => {
+    const reportLocation = (renderMessage, isError = false, isLoading = false) => {
       if (!locationModal.hidden) {
-        setLocationMessage(message, isError, isLoading);
+        setLocationMessage(renderMessage, isError, isLoading);
         return;
       }
-      mapLocationStatus.hidden = false;
-      mapLocationStatus.textContent = message;
-      mapLocationStatus.classList.toggle("is-error", isError);
+      setMapLocationStatus(renderMessage, isError);
     };
     if (!navigator.geolocation) {
-      reportLocation(t("browserNoGeo"), true);
+      reportLocation(() => t("browserNoGeo"), true);
       return;
     }
     locationGeolocate.disabled = true;
-    reportLocation(t("detectingLocation"), false, true);
+    reportLocation(() => t("detectingLocation"), false, true);
     navigator.geolocation.getCurrentPosition(async (position) => {
       try {
         const found = await window.VitaGeo.reverseGeocode(position.coords.latitude, position.coords.longitude);
@@ -905,18 +956,18 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!country) throw new Error(t("countryMissing"));
         window.VitaI18n.setCountry(country);
         await saveAndApplyLocation(country, found.city, { lat: found.lat, lon: found.lon });
-        reportLocation(t("locationDetected", { city: found.city, country: countryLabel(country) }));
+        reportLocation(() => t("locationDetected", { city: found.city, country: countryLabel(country) }));
       } catch (error) {
         console.warn("Не удалось определить страну и город.", error);
-        reportLocation(t("chooseLocationManually"), true);
+        reportLocation(() => t("chooseLocationManually"), true);
       } finally {
         locationGeolocate.disabled = false;
       }
     }, (error) => {
-      const message = error.code === error.PERMISSION_DENIED
-        ? t("geoDenied")
-        : t("geoFailed");
-      reportLocation(message, true);
+      const renderMessage = error.code === error.PERMISSION_DENIED
+        ? () => t("geoDenied")
+        : () => t("geoFailed");
+      reportLocation(renderMessage, true);
       locationGeolocate.disabled = false;
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
   };
@@ -934,14 +985,14 @@ document.addEventListener("DOMContentLoaded", () => {
     })();
     if (!cachedLocation) {
       openLocationModal();
-      setLocationMessage(t("locationLoading"), false, true);
+      setLocationMessage(() => t("locationLoading"), false, true);
       updatePrices("RUB", 100);
     }
 
     if (cachedLocation?.country && cachedLocation.city) {
       selectedCountry = cachedLocation.country;
       window.VitaI18n.setCountry(selectedCountry);
-      selectedCity = cachedLocation.city;
+      selectedCity = window.VitaGeo.normalizeCity(cachedLocation.city);
       syncLocationFields(selectedCountry, selectedCity);
       currentLocation = { country: selectedCountry, city: selectedCity };
       updateContacts(currentLocation);
@@ -954,7 +1005,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const countryResult = await window.VitaGeo.loadCountries();
       countries = countryResult.countries;
       if (!cachedLocation) {
-        setLocationMessage(countryResult.offline
+        setLocationMessage(() => countryResult.offline
           ? t("countriesUnavailable")
           : t("chooseCountryMessage"));
         showCountryOptions();
@@ -969,14 +1020,14 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (error) {
           console.warn("Не удалось восстановить список городов.", error);
         }
-        currentLocation = { country: selectedCountry, city: cachedLocation.city };
+        currentLocation = { country: selectedCountry, city: selectedCity };
         updateContacts(currentLocation);
         updatePrices(selectedCountry.currency || "USD");
         updateMap(currentLocation);
       }
     } catch (error) {
       console.error("Не удалось восстановить список стран.", error);
-      setLocationMessage(t("countriesError"), true);
+      setLocationMessage(() => t("countriesError"), true);
     }
     try {
       const ratesResult = await window.VitaGeo.loadExchangeRates();

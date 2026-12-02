@@ -2,30 +2,57 @@
 (() => {
   const CACHE_PREFIX = "vitalife-cache-v1:";
   const FALLBACK_COUNTRIES = [
-    { name: "Австралия", englishName: "Australia", code: "AU", flag: "🇦🇺", currency: "AUD", dial: "+61", capital: "Сидней", lat: -33.8688, lon: 151.2093, cities: ["Сидней", "Мельбурн", "Брисбен", "Перт", "Аделаида"] },
-    { name: "Австрия", englishName: "Austria", code: "AT", flag: "🇦🇹", currency: "EUR", dial: "+43", capital: "Вена", lat: 48.2082, lon: 16.3738, cities: ["Вена", "Грац", "Линц", "Зальцбург"] },
-    { name: "Аргентина", englishName: "Argentina", code: "AR", flag: "🇦🇷", currency: "ARS", dial: "+54", capital: "Буэнос-Айрес", lat: -34.6037, lon: -58.3816, cities: ["Буэнос-Айрес", "Кордова", "Росарио", "Мендоса"] },
-    { name: "Беларусь", englishName: "Belarus", code: "BY", flag: "🇧🇾", currency: "BYN", dial: "+375", capital: "Минск", lat: 53.9, lon: 27.5667, cities: ["Минск", "Гомель", "Гродно", "Брест"] },
-    { name: "Бразилия", englishName: "Brazil", code: "BR", flag: "🇧🇷", currency: "BRL", dial: "+55", capital: "Сан-Паулу", lat: -23.5505, lon: -46.6333, cities: ["Сан-Паулу", "Рио-де-Жанейро", "Бразилиа", "Салвадор"] },
-    { name: "Великобритания", englishName: "United Kingdom", code: "GB", flag: "🇬🇧", currency: "GBP", dial: "+44", capital: "Лондон", lat: 51.5072, lon: -0.1276, cities: ["Лондон", "Манчестер", "Бирмингем", "Эдинбург"] },
-    { name: "Германия", englishName: "Germany", code: "DE", flag: "🇩🇪", currency: "EUR", dial: "+49", capital: "Берлин", lat: 52.52, lon: 13.405, cities: ["Берлин", "Гамбург", "Мюнхен", "Кёльн", "Франкфурт"] },
-    { name: "Грузия", englishName: "Georgia", code: "GE", flag: "🇬🇪", currency: "GEL", dial: "+995", capital: "Тбилиси", lat: 41.7151, lon: 44.8271, cities: ["Тбилиси", "Батуми", "Кутаиси"] },
-    { name: "Египет", englishName: "Egypt", code: "EG", flag: "🇪🇬", currency: "EGP", dial: "+20", capital: "Каир", lat: 30.0444, lon: 31.2357, cities: ["Каир", "Александрия", "Гиза", "Хургада"] },
-    { name: "Индия", englishName: "India", code: "IN", flag: "🇮🇳", currency: "INR", dial: "+91", capital: "Дели", lat: 28.6139, lon: 77.209, cities: ["Дели", "Мумбаи", "Бангалор", "Хайдарабад"] },
-    { name: "Испания", englishName: "Spain", code: "ES", flag: "🇪🇸", currency: "EUR", dial: "+34", capital: "Мадрид", lat: 40.4168, lon: -3.7038, cities: ["Мадрид", "Барселона", "Валенсия", "Севилья"] },
-    { name: "Италия", englishName: "Italy", code: "IT", flag: "🇮🇹", currency: "EUR", dial: "+39", capital: "Рим", lat: 41.9028, lon: 12.4964, cities: ["Рим", "Милан", "Неаполь", "Турин"] },
-    { name: "Казахстан", englishName: "Kazakhstan", code: "KZ", flag: "🇰🇿", currency: "KZT", dial: "+7", capital: "Алматы", lat: 43.2389, lon: 76.8897, cities: ["Алматы", "Астана", "Шымкент", "Караганда"] },
-    { name: "Канада", englishName: "Canada", code: "CA", flag: "🇨🇦", currency: "CAD", dial: "+1", capital: "Торонто", lat: 43.6532, lon: -79.3832, cities: ["Торонто", "Монреаль", "Ванкувер", "Оттава"] },
-    { name: "Китай", englishName: "China", code: "CN", flag: "🇨🇳", currency: "CNY", dial: "+86", capital: "Пекин", lat: 39.9042, lon: 116.4074, cities: ["Пекин", "Шанхай", "Гуанчжоу", "Шэньчжэнь"] },
-    { name: "Мексика", englishName: "Mexico", code: "MX", flag: "🇲🇽", currency: "MXN", dial: "+52", capital: "Мехико", lat: 19.4326, lon: -99.1332, cities: ["Мехико", "Гвадалахара", "Монтеррей", "Канкун"] },
-    { name: "ОАЭ", englishName: "United Arab Emirates", code: "AE", flag: "🇦🇪", currency: "AED", dial: "+971", capital: "Дубай", lat: 25.2048, lon: 55.2708, cities: ["Дубай", "Абу-Даби", "Шарджа"] },
-    { name: "Россия", englishName: "Russia", code: "RU", flag: "🇷🇺", currency: "RUB", dial: "+7", capital: "Москва", lat: 55.7558, lon: 37.6173, cities: ["Москва", "Санкт-Петербург", "Казань", "Новосибирск", "Екатеринбург"] },
-    { name: "США", englishName: "United States", code: "US", flag: "🇺🇸", currency: "USD", dial: "+1", capital: "Нью-Йорк", lat: 40.7128, lon: -74.006, cities: ["Нью-Йорк", "Лос-Анджелес", "Чикаго", "Майами"] },
-    { name: "Турция", englishName: "Turkey", code: "TR", flag: "🇹🇷", currency: "TRY", dial: "+90", capital: "Стамбул", lat: 41.0082, lon: 28.9784, cities: ["Стамбул", "Анкара", "Измир", "Анталья"] },
-    { name: "Франция", englishName: "France", code: "FR", flag: "🇫🇷", currency: "EUR", dial: "+33", capital: "Париж", lat: 48.8566, lon: 2.3522, cities: ["Париж", "Лион", "Марсель", "Тулуза"] },
-    { name: "ЮАР", englishName: "South Africa", code: "ZA", flag: "🇿🇦", currency: "ZAR", dial: "+27", capital: "Йоханнесбург", lat: -26.2041, lon: 28.0473, cities: ["Йоханнесбург", "Кейптаун", "Дурбан"] },
-    { name: "Япония", englishName: "Japan", code: "JP", flag: "🇯🇵", currency: "JPY", dial: "+81", capital: "Токио", lat: 35.6762, lon: 139.6503, cities: ["Токио", "Осака", "Киото", "Йокогама"] },
+    { name: "Австралия", englishName: "Australia", code: "AU", flag: "🇦🇺", currency: "AUD", dial: "+61", capital: "Сидней", lat: -33.8688, lon: 151.2093, cities: ["Adelaide", "Brisbane", "Melbourne", "Perth", "Sydney"] },
+    { name: "Австрия", englishName: "Austria", code: "AT", flag: "🇦🇹", currency: "EUR", dial: "+43", capital: "Вена", lat: 48.2082, lon: 16.3738, cities: ["Graz", "Linz", "Salzburg", "Vienna"] },
+    { name: "Аргентина", englishName: "Argentina", code: "AR", flag: "🇦🇷", currency: "ARS", dial: "+54", capital: "Буэнос-Айрес", lat: -34.6037, lon: -58.3816, cities: ["Buenos Aires", "Cordoba", "Mendoza", "Rosario"] },
+    { name: "Беларусь", englishName: "Belarus", code: "BY", flag: "🇧🇾", currency: "BYN", dial: "+375", capital: "Минск", lat: 53.9, lon: 27.5667, cities: ["Brest", "Gomel", "Grodno", "Minsk"] },
+    { name: "Бразилия", englishName: "Brazil", code: "BR", flag: "🇧🇷", currency: "BRL", dial: "+55", capital: "Сан-Паулу", lat: -23.5505, lon: -46.6333, cities: ["Brasilia", "Rio de Janeiro", "Salvador", "Sao Paulo"] },
+    { name: "Великобритания", englishName: "United Kingdom", code: "GB", flag: "🇬🇧", currency: "GBP", dial: "+44", capital: "Лондон", lat: 51.5072, lon: -0.1276, cities: ["Birmingham", "Edinburgh", "London", "Manchester"] },
+    { name: "Германия", englishName: "Germany", code: "DE", flag: "🇩🇪", currency: "EUR", dial: "+49", capital: "Берлин", lat: 52.52, lon: 13.405, cities: ["Berlin", "Cologne", "Frankfurt", "Hamburg", "Munich"] },
+    { name: "Грузия", englishName: "Georgia", code: "GE", flag: "🇬🇪", currency: "GEL", dial: "+995", capital: "Тбилиси", lat: 41.7151, lon: 44.8271, cities: ["Batumi", "Kutaisi", "Tbilisi"] },
+    { name: "Египет", englishName: "Egypt", code: "EG", flag: "🇪🇬", currency: "EGP", dial: "+20", capital: "Каир", lat: 30.0444, lon: 31.2357, cities: ["Alexandria", "Cairo", "Giza", "Hurghada"] },
+    { name: "Индия", englishName: "India", code: "IN", flag: "🇮🇳", currency: "INR", dial: "+91", capital: "Дели", lat: 28.6139, lon: 77.209, cities: ["Bangalore", "Delhi", "Hyderabad", "Mumbai"] },
+    { name: "Испания", englishName: "Spain", code: "ES", flag: "🇪🇸", currency: "EUR", dial: "+34", capital: "Мадрид", lat: 40.4168, lon: -3.7038, cities: ["Barcelona", "Madrid", "Seville", "Valencia"] },
+    { name: "Италия", englishName: "Italy", code: "IT", flag: "🇮🇹", currency: "EUR", dial: "+39", capital: "Рим", lat: 41.9028, lon: 12.4964, cities: ["Milan", "Naples", "Rome", "Turin"] },
+    { name: "Казахстан", englishName: "Kazakhstan", code: "KZ", flag: "🇰🇿", currency: "KZT", dial: "+7", capital: "Алматы", lat: 43.2389, lon: 76.8897, cities: ["Almaty", "Astana", "Karaganda", "Shymkent"] },
+    { name: "Канада", englishName: "Canada", code: "CA", flag: "🇨🇦", currency: "CAD", dial: "+1", capital: "Торонто", lat: 43.6532, lon: -79.3832, cities: ["Montreal", "Ottawa", "Toronto", "Vancouver"] },
+    { name: "Китай", englishName: "China", code: "CN", flag: "🇨🇳", currency: "CNY", dial: "+86", capital: "Пекин", lat: 39.9042, lon: 116.4074, cities: ["Beijing", "Guangzhou", "Shanghai", "Shenzhen"] },
+    { name: "Мексика", englishName: "Mexico", code: "MX", flag: "🇲🇽", currency: "MXN", dial: "+52", capital: "Мехико", lat: 19.4326, lon: -99.1332, cities: ["Cancun", "Guadalajara", "Mexico City", "Monterrey"] },
+    { name: "ОАЭ", englishName: "United Arab Emirates", code: "AE", flag: "🇦🇪", currency: "AED", dial: "+971", capital: "Дубай", lat: 25.2048, lon: 55.2708, cities: ["Abu Dhabi", "Dubai", "Sharjah"] },
+    { name: "Россия", englishName: "Russia", code: "RU", flag: "🇷🇺", currency: "RUB", dial: "+7", capital: "Москва", lat: 55.7558, lon: 37.6173, cities: ["Kazan", "Moscow", "Novosibirsk", "Saint Petersburg", "Yekaterinburg"] },
+    { name: "США", englishName: "United States", code: "US", flag: "🇺🇸", currency: "USD", dial: "+1", capital: "Нью-Йорк", lat: 40.7128, lon: -74.006, cities: ["Chicago", "Los Angeles", "Miami", "New York"] },
+    { name: "Турция", englishName: "Turkey", code: "TR", flag: "🇹🇷", currency: "TRY", dial: "+90", capital: "Стамбул", lat: 41.0082, lon: 28.9784, cities: ["Ankara", "Antalya", "Istanbul", "Izmir"] },
+    { name: "Франция", englishName: "France", code: "FR", flag: "🇫🇷", currency: "EUR", dial: "+33", capital: "Париж", lat: 48.8566, lon: 2.3522, cities: ["Lyon", "Marseille", "Paris", "Toulouse"] },
+    { name: "ЮАР", englishName: "South Africa", code: "ZA", flag: "🇿🇦", currency: "ZAR", dial: "+27", capital: "Йоханнесбург", lat: -26.2041, lon: 28.0473, cities: ["Cape Town", "Durban", "Johannesburg"] },
+    { name: "Япония", englishName: "Japan", code: "JP", flag: "🇯🇵", currency: "JPY", dial: "+81", capital: "Токио", lat: 35.6762, lon: 139.6503, cities: ["Kyoto", "Osaka", "Tokyo", "Yokohama"] },
   ];
+
+  const LEGACY_CITY_NAMES = {
+    "Сидней": "Sydney", "Мельбурн": "Melbourne", "Брисбен": "Brisbane", "Перт": "Perth", "Аделаида": "Adelaide",
+    "Вена": "Vienna", "Грац": "Graz", "Линц": "Linz", "Зальцбург": "Salzburg",
+    "Буэнос-Айрес": "Buenos Aires", "Кордова": "Cordoba", "Росарио": "Rosario", "Мендоса": "Mendoza",
+    "Минск": "Minsk", "Гомель": "Gomel", "Гродно": "Grodno", "Брест": "Brest",
+    "Сан-Паулу": "Sao Paulo", "Рио-де-Жанейро": "Rio de Janeiro", "Бразилиа": "Brasilia", "Салвадор": "Salvador",
+    "Лондон": "London", "Манчестер": "Manchester", "Бирмингем": "Birmingham", "Эдинбург": "Edinburgh",
+    "Берлин": "Berlin", "Гамбург": "Hamburg", "Мюнхен": "Munich", "Кёльн": "Cologne", "Франкфурт": "Frankfurt",
+    "Тбилиси": "Tbilisi", "Батуми": "Batumi", "Кутаиси": "Kutaisi",
+    "Каир": "Cairo", "Александрия": "Alexandria", "Гиза": "Giza", "Хургада": "Hurghada",
+    "Дели": "Delhi", "Мумбаи": "Mumbai", "Бангалор": "Bangalore", "Хайдарабад": "Hyderabad",
+    "Мадрид": "Madrid", "Барселона": "Barcelona", "Валенсия": "Valencia", "Севилья": "Seville",
+    "Рим": "Rome", "Милан": "Milan", "Неаполь": "Naples", "Турин": "Turin",
+    "Алматы": "Almaty", "Астана": "Astana", "Шымкент": "Shymkent", "Караганда": "Karaganda",
+    "Торонто": "Toronto", "Монреаль": "Montreal", "Ванкувер": "Vancouver", "Оттава": "Ottawa",
+    "Пекин": "Beijing", "Шанхай": "Shanghai", "Гуанчжоу": "Guangzhou", "Шэньчжэнь": "Shenzhen",
+    "Мехико": "Mexico City", "Гвадалахара": "Guadalajara", "Монтеррей": "Monterrey", "Канкун": "Cancun",
+    "Дубай": "Dubai", "Абу-Даби": "Abu Dhabi", "Шарджа": "Sharjah",
+    "Москва": "Moscow", "Санкт-Петербург": "Saint Petersburg", "Казань": "Kazan", "Новосибирск": "Novosibirsk", "Екатеринбург": "Yekaterinburg",
+    "Нью-Йорк": "New York", "Лос-Анджелес": "Los Angeles", "Чикаго": "Chicago", "Майами": "Miami",
+    "Стамбул": "Istanbul", "Анкара": "Ankara", "Измир": "Izmir", "Анталья": "Antalya",
+    "Париж": "Paris", "Лион": "Lyon", "Марсель": "Marseille", "Тулуза": "Toulouse",
+    "Йоханнесбург": "Johannesburg", "Кейптаун": "Cape Town", "Дурбан": "Durban",
+    "Токио": "Tokyo", "Осака": "Osaka", "Киото": "Kyoto", "Йокогама": "Yokohama",
+  };
+  const normalizeCity = (city) => LEGACY_CITY_NAMES[city] || city;
 
   const FALLBACK_RATES = {
     AED: 3.67, ARS: 1000, AUD: 1.52, BRL: 5.7, BYN: 3.25, CAD: 1.38, CNY: 7.25, EGP: 49,
@@ -171,7 +198,7 @@
     if (cached) return cached;
     const task = geocodeQueue.then(async () => {
       await waitForGeocodeSlot();
-      const params = new URLSearchParams({ lat: String(lat), lon: String(lon), format: "jsonv2", addressdetails: "1", email: "hello@vitalife.global" });
+      const params = new URLSearchParams({ lat: String(lat), lon: String(lon), format: "jsonv2", addressdetails: "1", "accept-language": "en", email: "hello@vitalife.global" });
       const result = await requestJson(`https://nominatim.openstreetmap.org/reverse?${params}`);
       const address = result.address || {};
       const country = address.country || "";
@@ -199,5 +226,5 @@
     }
   }
 
-  window.VitaGeo = { loadCountries, loadCities, geocodeCity, reverseGeocode, loadExchangeRates, namesMatch };
+  window.VitaGeo = { loadCountries, loadCities, geocodeCity, reverseGeocode, loadExchangeRates, namesMatch, normalizeCity };
 })();
