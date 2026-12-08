@@ -8,6 +8,26 @@
   --muted: #74817d;
   --white: #fff;
   --line: #e6ece9;
+  --trainer-skin-light: #f5d6bd;
+  --trainer-skin-fair: #e9bd9e;
+  --trainer-skin-medium: #d79b73;
+  --trainer-skin-olive: #bd8058;
+  --trainer-skin-brown: #8e5b42;
+  --trainer-skin-deep: #613d32;
+  --trainer-hair-black: #302723;
+  --trainer-hair-brown: #624235;
+  --trainer-hair-auburn: #9a543b;
+  --trainer-hair-blonde: #c99d5a;
+  --trainer-hair-silver: #a6a7a4;
+  --trainer-bg-mint: #e8f5f0;
+  --trainer-bg-peach: #f8e9df;
+  --trainer-bg-sky: #e3eef2;
+  --trainer-bg-lavender: #eee8f3;
+  --trainer-clothes-green: #1f6f5b;
+  --trainer-clothes-darkGreen: #174f43;
+  --trainer-clothes-orange: #ff7a3d;
+  --trainer-clothes-blue: #547b91;
+  --trainer-clothes-violet: #786588;
   --shadow: 0 16px 44px rgba(27, 68, 57, .09);
   --heading: "Montserrat", sans-serif;
   --body: "Inter", sans-serif;
@@ -120,13 +140,17 @@ h2 { margin-bottom: 20px; font-size: clamp(2.2rem, 4vw, 3.45rem); line-height: 1
 .trainers-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
 .trainer-card { min-width: 0; }
 .trainer-photo { position: relative; height: 310px; overflow: hidden; background: var(--mint); border-radius: 14px; }
-.trainer-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s; }
-.trainer-card:hover .trainer-photo img { transform: scale(1.045); }
-.trainer-social { position: absolute; right: 13px; bottom: 13px; display: grid; width: 36px; height: 36px; place-items: center; color: var(--green); background: white; border-radius: 50%; }
+.trainer-avatar { width: 100%; height: 100%; transition: transform .45s; }
+.trainer-card:hover .trainer-avatar { transform: scale(1.035); }
+.trainer-social { position: absolute; right: 13px; bottom: 13px; display: grid; width: 36px; height: 36px; place-items: center; color: var(--green); background: var(--white); border-radius: 50%; }
 .trainer-info { padding: 16px 2px 0; }
 .trainer-info h3 { margin-bottom: 2px; font-size: 1.08rem; }
 .trainer-info p { margin-bottom: 3px; color: var(--green); font-size: .86rem; font-weight: 600; }
-.trainer-info > span { color: var(--muted); font-size: .78rem; }
+.trainer-info > span { display: block; color: var(--muted); font-size: .78rem; }
+.trainer-achievements-title { margin: 12px 0 4px; font: 700 .76rem/1.4 var(--body); letter-spacing: 0; }
+.trainer-achievements { margin: 0; padding-left: 17px; color: var(--muted); font-size: .73rem; line-height: 1.45; }
+.trainer-achievements li + li { margin-top: 3px; }
+.trainer-demo-note { margin: 30px 0 0; color: var(--muted); font-size: .82rem; text-align: center; }
 
 /* Расписание */
 .filter-label { display: flex; align-items: center; gap: 13px; color: var(--muted); font-size: .84rem; }

@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/geo.js" defer></script>
+  <script src="js/staff.js" defer></script>
   <script src="js/auth.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
@@ -121,12 +122,8 @@
           <div><p class="eyebrow"><span class="eyebrow-dot"></span> <span data-i18n="trainersEyebrow">Команда VitaLife</span></p><h2 data-i18n="trainersTitle">Ваши тренеры — ваша поддержка</h2></div>
           <a class="text-link desktop-link" href="#trial"><span data-i18n="meetTrainer">Познакомиться лично</span> <span aria-hidden="true">→</span></a>
         </div>
-        <div class="trainers-grid">
-          <article class="trainer-card reveal"><div class="trainer-photo"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Тренер Анна Морозова" data-i18n-alt="trainerAnnaAlt"><span class="trainer-social" aria-hidden="true">↗</span></div><div class="trainer-info"><h3 data-i18n="trainerAnnaName">Анна Морозова</h3><p data-i18n="roleYoga">Йога и пилатес</p><span data-i18n="experience" data-i18n-values='{"years":9}'>Опыт 9 лет</span></div></article>
-          <article class="trainer-card reveal"><div class="trainer-photo"><img src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Тренер Максим Орлов" data-i18n-alt="trainerMaximAlt"><span class="trainer-social" aria-hidden="true">↗</span></div><div class="trainer-info"><h3 data-i18n="trainerMaximName">Максим Орлов</h3><p data-i18n="roleStrength">Силовые тренировки</p><span data-i18n="experience" data-i18n-values='{"years":11}'>Опыт 11 лет</span></div></article>
-          <article class="trainer-card reveal"><div class="trainer-photo"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Тренер Елена Савина" data-i18n-alt="trainerElenaAlt"><span class="trainer-social" aria-hidden="true">↗</span></div><div class="trainer-info"><h3 data-i18n="trainerElenaName">Елена Савина</h3><p data-i18n="roleFunctional">Функциональный тренинг</p><span data-i18n="experience" data-i18n-values='{"years":7}'>Опыт 7 лет</span></div></article>
-          <article class="trainer-card reveal"><div class="trainer-photo"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Тренер Илья Ковалёв" data-i18n-alt="trainerIlyaAlt"><span class="trainer-social" aria-hidden="true">↗</span></div><div class="trainer-info"><h3 data-i18n="trainerIlyaName">Илья Ковалёв</h3><p data-i18n="roleSwim">Плавание и аквафитнес</p><span data-i18n="experience" data-i18n-values='{"years":8}'>Опыт 8 лет</span></div></article>
-        </div>
+        <div class="trainers-grid" id="trainers-grid" aria-live="polite"></div>
+        <p class="trainer-demo-note" data-i18n="staffDemoDisclaimer">Персонал и достижения демонстрационные.</p>
       </div>
     </section>
 

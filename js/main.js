@@ -884,6 +884,7 @@ document.addEventListener("DOMContentLoaded", () => {
     selectedCity = city;
     cityCoordinates = coordinates;
     currentLocation = { country, city };
+    document.dispatchEvent(new CustomEvent("vitalife:locationchange", { detail: currentLocation }));
     syncLocationFields(country, city);
     try {
       localStorage.setItem("vitalife-location-v1", JSON.stringify({
